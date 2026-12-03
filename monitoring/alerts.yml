@@ -1,0 +1,20 @@
+groups:
+  - name: warehouse
+    rules:
+      - alert: WarehouseConsumerLag
+        expr: sum(consumer_lag{job="lag-exporter"}) > 5
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: 'Consumer отстаёт больше чем на 5 событий'
+      - alert: WarehouseConsumerDown
+        expr: up{job="consumer"} == 0
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: 'Consumer недоступен'
+      - alert: WarehouseCassandraWriteErrors
+        expr: increase(cassandra_write_errors_total[1m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: 'Ошибка записи в Cassandra'
