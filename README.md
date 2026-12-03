@@ -31,21 +31,9 @@ Grafana: логин `admin`, пароль `warehouse-admin`. Для другог
 
 ## Как устроен поток
 
-```mermaid
-flowchart LR
-    S[Swagger] --> W[WMS / Producer]
-    W --> K[Kafka: warehouse-events]
-    W <--> R[Schema Registry: Avro V1, V2]
-    K --> C[Consumer: warehouse-state-consumer]
-    C --> R
-    C --> DB[(Cassandra: 3 nodes)]
-    C --> D[Kafka: warehouse-events-dlq]
-    W -->|Чтение представлений| DB
-    C -->|metrics| P[Prometheus]
-    K --> L[Lag exporter]
-    L --> P
-    P --> G[Grafana]
-```
+![Поток событий Smart Warehouse](docs/architecture.svg)
+
+[Исходник схемы Mermaid](docs/architecture.mmd)
 
 WMS записывает события только в Kafka. Ответ `202 ACCEPTED` означает подтверждение брокера, а обработка выполняется асинхронно. По возвращённому `event_id` можно проверить результат в `GET /events/{event_id}`. До обработки этот запрос возвращает 404.
 

@@ -1,0 +1,14 @@
+%%{init: {"theme":"default","htmlLabels":false,"fontFamily":"Arial, sans-serif","flowchart":{"htmlLabels":false,"curve":"basis"}}}%%
+flowchart TB
+    S["Swagger"] --> W["WMS / Producer"]
+    W --> K["Kafka: warehouse-events"]
+    W <--> R["Schema Registry: Avro V1, V2"]
+    K --> C["Consumer: warehouse-state-consumer"]
+    C --> R
+    C --> DB[("Cassandra: 3 nodes")]
+    C --> D["Kafka: warehouse-events-dlq"]
+    W -->|"Чтение представлений"| DB
+    C -->|"metrics"| P["Prometheus"]
+    K --> L["Lag exporter"]
+    L --> P
+    P --> G["Grafana"]
